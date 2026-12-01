@@ -18,10 +18,16 @@ export default async function http<T>(path: string, request: RequestInit = {}) {
     TokenStorage.clear();
     window.location.assign("/login");
   }
-  if (!req.ok)
-    throw new Error(
-      `Request failed: ${req.status}, Path: ${SERVER_URL}${path}`,
-    );
+  if (!req.ok) {
+    let detail = `Request failed: ${req.status}`;
+    try {
+      const body = await req.json();
+      if (typeof body?.detail === "string") detail = body.detail;
+    } catch {
+      /* no json body */
+    }
+    throw new Error(detail);
+  }
   if (req.status === 204) return undefined as T;
   return await req.json();
 }
